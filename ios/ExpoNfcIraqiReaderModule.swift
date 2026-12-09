@@ -108,21 +108,23 @@ public class ExpoNfcIraqiReaderModule: Module {
 
     let vc = MrzScannerViewController(
       hint: "ضع ظهر البطاقة كامل داخل الإطار وثبّت الكاميرا"
-    ) { keys, imageUri in
+    ) { (keys: MrzKeys?, imageUri: String?) in
       guard let keys = keys else {
         promise.reject("MRZ_CANCELLED", "تم إلغاء المسح")
         return
       }
-      promise.resolve([
+      // نوع صريح [String: Any] حتى يقبل Swift الـ NSNull مع الـ String
+      let result: [String: Any] = [
         "documentNumber": keys.documentNumber,
         "dateOfBirth": keys.dateOfBirth,
         "dateOfExpiry": keys.dateOfExpiry,
         // نفس إطار القراءة محفوظ كصورة (صورة ظهر البطاقة)
-        "imageUri": imageUri ?? NSNull(),
-      ])
+        "imageUri": imageUri.map { $0 as Any } ?? NSNull(),
+      ]
+      promise.resolve(result)
     }
 
-    vc.modalPresentationStyle = .fullScreen
+    vc.modalPresentationStyle = UIModalPresentationStyle.fullScreen
     presenter.present(vc, animated: true)
   }
 }
